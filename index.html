@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Monitor de Vibração</title>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>Monitor de Vibração</h1>
+
+<div id="status">
+
+<span id="mqttStatus" class="offline">● MQTT Offline</span>
+
+</div>
+
+</header>
+
+<section class="cards">
+
+<div class="card">
+<h3>Temperatura</h3>
+<p id="temperatura">-- °C</p>
+</div>
+
+<div class="card">
+<h3>Umidade</h3>
+<p id="umidade">-- %</p>
+</div>
+
+<div class="card">
+<h3>RMS</h3>
+<p id="rms">--</p>
+</div>
+
+<div class="card">
+<h3>Peak</h3>
+<p id="peak">--</p>
+</div>
+
+<div class="card">
+<h3>Peak-Peak</h3>
+<p id="peakpeak">--</p>
+</div>
+
+</section>
+
+<section class="grafico">
+
+<h2>Histórico RMS</h2>
+
+<div id="chart"></div>
+
+</section>
+
+<section class="historico">
+
+<div class="topo">
+
+<h2>Últimas Leituras</h2>
+
+<button id="exportarCSV">
+Exportar CSV
+</button>
+
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Hora</th>
+<th>Temp</th>
+<th>Umidade</th>
+<th>RMS</th>
+<th>Peak</th>
+<th>Peak-Peak</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tabelaHistorico">
+
+</tbody>
+
+</table>
+
+</section>
+
+<script src="app.js"></script>
+
+</body>
+
+</html>
