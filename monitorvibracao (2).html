@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor Industrial Pro | ESP32</title>
+    <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --primary: #38bdf8; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+        .card { background: var(--card); padding: 1.5rem; border-radius: 12px; border: 1px solid #334155; }
+        #status-indicator { font-weight: bold; padding: 5px 10px; border-radius: 4px; transition: all 0.3s; }
+        .log-entry { margin-bottom: 4px; border-left: 3px solid #334155; padding-left: 8px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Monitor de Vibração Industrial</h1>
+        <div id="status-container">Estado: <span id="status-indicator">Iniciando...</span></div>
+        <div id="log-console" style="font-family: monospace; font-size: 11px; margin-top: 10px; color: #94a3b8; height: 150px; overflow-y: auto; background: #000; padding: 10px;"></div>
+    </header>
+
+    <main class="dashboard-grid" style="margin-top: 20px;">
+        <div class="card"><h3>Temperatura</h3><h2 id="val-temp">--</h2></div>
+        <div class="card"><h3>RMS</h3><h2 id="val-rms">--</h2></div>
+    </main>
+
+    <script>
+        const CONFIG = {
+            URL: 'wss://fa22f282.ala.us-east-1.emqxsl.com:8084/mqtt',
+            TOPIC: 'monitorvibracao/dados',
+            USER: 'esp32_01',
+            PASSWORD: 'CRIAR_A_SENHA_AQUI',
+            CLIENT_ID: 'Dashboard_' + Date.now()
+        };
+
+        const statusEl = document.getElementById('status-indicator');
+        const logEl = document.getElementById('log-console');
+
+        function logger(msg, type = 'INFO') {
+            console.log(`[MQTT][${type}] ${msg}`);
+            const div = document.createElement('div');
+            div.className = 'log-entry';
+            div.innerText = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            logEl.prepend(div);
+        }
+
+        logger(`Iniciando conexão: ${CONFIG.URL}`);
+        logger(`User: ${CONFIG.USER} | ClientID: ${CONFIG.CLIENT_ID}`);
+
+        const options = {
+            username: CONFIG.USER,
+            password: CONFIG.PASSWORD,
+            clientId: CONFIG.CLIENT_ID,
+            clean: true,
+            connectTimeout: 10000,
+            reconnectPeriod: 5000,
+            protocolVersion: 5,
+            rejectUnauthorized: false
+        };
+
+        const client = mqtt.connect(CONFIG.URL, options);
+
+        client.on('connect', (connack) => {
+            statusEl.innerText = "Conectado";
+            statusEl.style.backgroundColor = "#22c55e";
+            logger("Conectado com sucesso!");
+            client.subscribe(CONFIG.TOPIC, (err) => {
+                if (err) logger("Erro na inscrição: " + err.message, 'ERROR');
+                else logger("Inscrito em: " + CONFIG.TOPIC);
+            });
+        });
+
+        client.on('error', (err) => {
+            statusEl.innerText = "Erro de Autenticação";
+            statusEl.style.backgroundColor = "#ef4444";
+            logger("Erro MQTT: " + err.message, 'ERROR');
+        });
+
+        client.on('reconnect', () => {
+            statusEl.innerText = "Reconectando...";
+            logger("Tentativa de reconexão...");
+        });
+
+        client.on('offline', () => {
+            statusEl.innerText = "Broker Indisponível";
+            logger("Broker offline.", 'WARN');
+        });
+
+        client.on('message', (topic, message) => {
+            try {
+                const data = JSON.parse(message.toString());
+                if(data.temperatura) document.getElementById('val-temp').innerText = data.temperatura + ' °C';
+                if(data.rms) document.getElementById('val-rms').innerText = data.rms + ' g';
+            } catch (e) {
+                logger("JSON inválido recebido", 'ERROR');
+            }
+        });
+    </script>
+</body>
+</html>
