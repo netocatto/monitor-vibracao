@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Monitor de Vibração ESP32</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+
+</head>
+
+<body>
+
+    <header>
+
+        <div>
+
+            <h1>Monitor de Vibração ESP32</h1>
+
+            <span id="deviceName">
+                ESP32-VIB-01
+            </span>
+
+        </div>
+
+        <div class="status">
+
+            <div id="mqttStatus" class="statusOffline">
+
+                MQTT OFFLINE
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+
+    <section class="cards">
+
+        <div class="card">
+
+            <h3>Temperatura</h3>
+
+            <div class="valor" id="temperatura">
+                --
+            </div>
+
+            <span>°C</span>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h3>Umidade</h3>
+
+            <div class="valor" id="umidade">
+                --
+            </div>
+
+            <span>%</span>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h3>Vibração</h3>
+
+            <div class="valor" id="vibracao">
+                --
+            </div>
+
+            <span>m/s²</span>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h3>Eixo X</h3>
+
+            <div class="valor" id="eixoX">
+                --
+            </div>
+
+            <span>m/s²</span>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h3>Eixo Y</h3>
+
+            <div class="valor" id="eixoY">
+                --
+            </div>
+
+            <span>m/s²</span>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h3>Eixo Z</h3>
+
+            <div class="valor" id="eixoZ">
+                --
+            </div>
+
+            <span>m/s²</span>
+
+        </div>
+
+    </section>
+
+
+
+    <section class="informacoes">
+
+        <div class="painel">
+
+            <h2>Informações da Conexão</h2>
+
+            <table>
+
+                <tr>
+                    <td>IP</td>
+                    <td id="ip">--</td>
+                </tr>
+
+                <tr>
+                    <td>RSSI</td>
+                    <td id="wifi">--</td>
+                </tr>
+
+                <tr>
+                    <td>Uptime</td>
+                    <td id="uptime">--</td>
+                </tr>
+
+            </table>
+
+        </div>
+
+
+
+        <div class="painel">
+
+            <h2>Gráfico em Tempo Real</h2>
+
+            <div id="grafico"></div>
+
+        </div>
+
+    </section>
+
+
+
+    <section class="historico">
+
+        <div class="historicoTopo">
+
+            <h2>Histórico</h2>
+
+            <button id="exportarCSV">
+
+                Exportar CSV
+
+            </button>
+
+        </div>
+
+
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Hora</th>
+
+                    <th>Temp</th>
+
+                    <th>Umidade</th>
+
+                    <th>Vibração</th>
+
+                    <th>X</th>
+
+                    <th>Y</th>
+
+                    <th>Z</th>
+
+                    <th>RSSI</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="historico">
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+
+
+    <footer>
+
+        ESP32 • MQTT • Dashboard HTML
+
+    </footer>
+
+
+
+    <script src="app.js"></script>
+
+</body>
+
+</html>
